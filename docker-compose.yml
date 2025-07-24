@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7.4.3
+    container_name: redis-server
+    restart: no
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--requirepass", "redis"]
+
+  auth-verify:
+    image: memmedovnicatt/authverifymicroservice:latest
+    container_name: auth-verify-service
+    ports:
+      - "9090:9090"

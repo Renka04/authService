@@ -1,0 +1,90 @@
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.5'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'com.google.cloud.tools.jib' version '3.4.4'
+}
+
+group = 'com.nicat'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'org.postgresql:postgresql'
+    annotationProcessor 'org.projectlombok:lombok'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation group: 'org.springframework.boot', name: 'spring-boot-starter-mail', version: '3.1.3'
+    implementation 'com.sun.mail:jakarta.mail:2.0.1'
+
+    //for hibernate
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    //for swagger
+    implementation group: 'org.springdoc', name: 'springdoc-openapi-starter-webmvc-ui', version: '2.7.0'
+
+    // Redis
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation "redis.clients:jedis:5.1.0"
+
+    //for security
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    //for jwt
+    implementation group: 'io.jsonwebtoken', name: 'jjwt-api', version: '0.11.5'
+    runtimeOnly group: 'io.jsonwebtoken', name: 'jjwt-impl', version: '0.11.5'
+    implementation group: 'io.jsonwebtoken', name: 'jjwt-jackson', version: '0.11.5'
+
+    //for validation
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+
+}
+def timestamp = LocalDateTime.now().
+        format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))
+
+jib {
+    from {
+        image = "gcr.io/distroless/java17"
+    }
+    to {
+        image = "docker.io/memmedovnicatt/authverifymicroservice:latest"
+        tags = ['latest', '0.0.1', timestamp, "gh-run-" + System.getenv("GITHUB_RUN_NUMBER") ?: "notset"]
+        auth {
+            username = System.getenv("DOCKER_USERNAME") ?: "your-dockerhub-username"
+            password = System.getenv("DOCKER_PASSWORD") ?: "your-dockerhub-password"
+        }
+    }
+    container {
+        ports = ["9090"]
+        jvmFlags = ["-Xms512m", "-Xmx1024m"]
+        mainClass = "com.nicat.AuthVerifyMicroservice"
+        format = "OCI"
+    }
+    container.creationTime = "USE_CURRENT_TIMESTAMP"
+    configurationName = "runtimeClasspath"
+}
+tasks.named('test') {
+    useJUnitPlatform()
+}

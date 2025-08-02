@@ -28,7 +28,8 @@ spring:
     redis:
       host: localhost
       port: 6379
-      password: redis
+      password: ""
+      # password: redis
 
   application:
     security:

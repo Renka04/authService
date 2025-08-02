@@ -10,7 +10,11 @@ services:
     command: ["redis-server", "--requirepass", "redis"]
 
   auth-verify:
-    image: memmedovnicatt/authverifymicroservice:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: auth-verify-service
     ports:
       - "9090:9090"
+    environment:
+      - REDIS_URL=redis://default:redis@redis-server:6379
